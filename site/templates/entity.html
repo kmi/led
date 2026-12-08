@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "macros.html" import linklist, le_list %}
+{% block content %}
+<article class="entity">
+  <p class="kind">{{ kind_label }}</p>
+  <h1>{{ page_title }}</h1>
+  {% if facts %}
+  <section class="facts">
+    <dl>
+    {% for name, vals in facts %}<dt>{{ name }}</dt><dd>{{ linklist(vals) }}</dd>
+    {% endfor %}
+    </dl>
+  </section>
+  {% endif %}
+  {% for n in notes %}<p class="note">{{ n }}</p>{% endfor %}
+  {% if external %}
+  <p class="external">Elsewhere: {% for u in external %}<a href="{{ u }}">{{ u.split('/')[2] }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+  {% endif %}
+  {% for title, list in sections %}
+  <section>
+    <h2>{{ title }}</h2>
+    {{ le_list(list, search_filter) }}
+  </section>
+  {% endfor %}
+  {% for title, items in link_sections %}
+  <section>
+    <h2>{{ title }}</h2>
+    <ul class="link-list">{% for it in items %}<li>{{ linklist([it]) }}</li>{% endfor %}</ul>
+  </section>
+  {% endfor %}
+  <p class="record-uri">Identifier: <code>{{ uri }}</code></p>
+</article>
+{% endblock %}

@@ -1,3 +1,5 @@
 archives/led-SNAPSHOT.nt
 **/.DS_Store
 .venv/
+site/_site/
+__pycache__/

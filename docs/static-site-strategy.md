@@ -49,7 +49,7 @@ The repository (`led`, remote `enridaga/led`) holds one N-Triples dump and a per
 | Genre | performance `mo:genre` | 13,333 | Opera, Classical music, Hymn, Song, Jazz |
 | Instrument | performance `mo:instrument` | 22,401 | Human voice, Piano, Orchestra, Church organ |
 | Language of evidence | `dct:language` | 10,370 | English 9,737, Russian 604 |
-| Review status | `dct:dateApproved` present or not | 10,891 approved | 1,489 not yet reviewed |
+| Review status | `dct:dateApproved` present or not | 10,515 approved | 1,865 not yet reviewed |
 
 ### Data issues the build must handle
 

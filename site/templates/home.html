@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Listening Experience Database</h1>
+  <p class="lead">{{ "{:,}".format(stats.experiences) }} documented experiences of listening to music, from diaries, letters, memoirs, chronicles and other sources, spanning the {{ centuries[0].label if centuries else "" }} to the {{ centuries[-1].label if centuries else "" }}.</p>
+  <form class="big-search" action="{{ base }}search/" method="get" role="search">
+    <label for="q" class="visually-hidden">Search listening experiences</label>
+    <input id="q" name="q" type="search" placeholder="Search by listener, music, place, or words in the evidence">
+    <button type="submit">Search</button>
+  </form>
+</section>
+
+<section class="stats" aria-label="The database in numbers">
+  <ul>
+    <li><strong>{{ "{:,}".format(stats.experiences) }}</strong> listening experiences</li>
+    <li><strong>{{ "{:,}".format(stats.listeners) }}</strong> listeners</li>
+    <li><strong>{{ "{:,}".format(stats.works) }}</strong> musical works</li>
+    <li><strong>{{ "{:,}".format(stats.sources) }}</strong> sources</li>
+    <li><strong>{{ "{:,}".format(stats.places) }}</strong> places</li>
+  </ul>
+</section>
+
+<div class="columns">
+<section>
+  <h2>Explore by period</h2>
+  <ul class="bars">
+  {% set maxc = centuries|map(attribute="count")|max %}
+  {% for c in centuries %}
+    <li><a href="{{ base }}search/?century={{ c.label|urlencode }}"><span class="bar-label">{{ c.label }}</span><span class="bar" style="width: {{ (100 * c.count / maxc)|round(1) }}%"></span><span class="bar-n">{{ "{:,}".format(c.count) }}</span></a></li>
+  {% endfor %}
+  </ul>
+</section>
+<section>
+  <h2>Explore by medium</h2>
+  <ul class="bars">
+  {% set maxm = media|map(attribute=1)|max %}
+  {% for label, n in media %}
+    <li><a href="{{ base }}search/?medium={{ label|urlencode }}"><span class="bar-label">{{ label }}</span><span class="bar" style="width: {{ (100 * n / maxm)|round(1) }}%"></span><span class="bar-n">{{ "{:,}".format(n) }}</span></a></li>
+  {% endfor %}
+  </ul>
+  <p>Or <a href="{{ base }}browse/">browse</a> listeners, composers, works, sources and places.</p>
+</section>
+</div>
+
+<section>
+  <h2>From the database</h2>
+  <ul class="cards">
+  {% for it in featured %}
+    <li><a href="{{ it.href }}"><span class="card-title">{{ it.title }}</span><span class="card-date">{{ it.date }}</span><span class="card-text">{{ it.snippet }}</span></a></li>
+  {% endfor %}
+  </ul>
+</section>
+{% endblock %}

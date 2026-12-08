@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% from "macros.html" import linklist %}
+{% block head %}
+<link rel="alternate" type="text/turtle" href="{{ raw_url }}">
+<link rel="canonical" href="{{ le.uri }}">
+{% endblock %}
+{% block content %}
+<article class="experience" data-pagefind-body>
+  <p class="kind" data-pagefind-ignore>Listening experience {{ le.id }}</p>
+  <h1 data-pagefind-meta="title">{{ le.title }}</h1>
+  <p class="subtitle" data-pagefind-ignore><span data-pagefind-meta="date">{{ le.date_label }}</span>{% if places %} · {{ linklist(places) }}{% endif %}</p>
+  {% if not le.reviewed %}
+  <p class="notice notice-unreviewed" data-pagefind-ignore><strong>Not reviewed.</strong> This record was submitted to LED but has not yet been checked by the project's reviewers.</p>
+  {% endif %}
+
+  {% if le.evidence_html %}
+  <section class="evidence" aria-label="Evidence">
+    <h2 class="visually-hidden" data-pagefind-ignore>Evidence</h2>
+    <blockquote>{{ le.evidence_html|safe }}</blockquote>
+    {% if source %}<p class="evidence-source">From {{ linklist([source.link]) }}{% if le.pages %}, p. {{ le.pages }}{% endif %}{% if le.pages_manuscript %} (manuscript p. {{ le.pages_manuscript }}){% endif %}</p>{% endif %}
+  </section>
+  {% else %}
+  <p class="notice" data-pagefind-ignore>No evidence text is recorded for this experience.</p>
+  {% endif %}
+
+  <div class="columns">
+  <section class="facts">
+    <h2 data-pagefind-ignore>The experience</h2>
+    <dl>
+      <dt data-pagefind-ignore>Listener{{ "s" if listeners|length > 1 }}</dt><dd>{{ linklist(listeners) if listeners else "Not recorded" }}</dd>
+      <dt data-pagefind-ignore>Date</dt><dd>{{ le.date_label }}</dd>
+      {% if places %}<dt data-pagefind-ignore>Place</dt><dd>{{ linklist(places) }}</dd>{% endif %}
+      {% if medium %}<dt data-pagefind-ignore>Medium</dt><dd>{{ linklist(medium) }}</dd>{% endif %}
+      {% if environment %}<dt data-pagefind-ignore>Environment</dt><dd>{{ linklist(environment) }}</dd>{% endif %}
+    </dl>
+  </section>
+
+  <section class="facts">
+    <h2 data-pagefind-ignore>Source</h2>
+    <dl>
+    {% if source %}
+      <dt data-pagefind-ignore>Source</dt><dd>{{ linklist([source.link]) }}</dd>
+      {% if source.authors %}<dt data-pagefind-ignore>Author</dt><dd>{{ linklist(source.authors) }}</dd>{% endif %}
+      {% if source.parent %}<dt data-pagefind-ignore>Part of</dt><dd>{{ linklist([source.parent]) }}</dd>{% endif %}
+      {% if source.type %}<dt data-pagefind-ignore>Source type</dt><dd>{{ linklist([source.type]) }}</dd>{% endif %}
+      {% if le.pages %}<dt data-pagefind-ignore>Pages</dt><dd>{{ le.pages }}</dd>{% endif %}
+    {% else %}
+      <dt data-pagefind-ignore>Source</dt><dd>Not recorded</dd>
+    {% endif %}
+      {% if language %}<dt data-pagefind-ignore>Language</dt><dd>{{ linklist([language]) }}</dd>{% endif %}
+    </dl>
+  </section>
+  </div>
+
+  {% if performances %}
+  <section class="heard">
+    <h2 data-pagefind-ignore>What was heard</h2>
+    {% for p in performances %}
+    <div class="performance">
+      {% for w in p.works %}
+      <p class="work"><strong>{{ linklist([w.work]) }}</strong>{% if w.composers %} by {{ linklist(w.composers) }}{% endif %}{% if w.writers %} (text by {{ linklist(w.writers) }}){% endif %}</p>
+      {% endfor %}
+      <dl>
+        {% if p.performers %}<dt data-pagefind-ignore>Performed by</dt><dd>{{ linklist(p.performers) }}</dd>{% endif %}
+        {% if p.instruments %}<dt data-pagefind-ignore>Instruments and voices</dt><dd>{{ linklist(p.instruments) }}</dd>{% endif %}
+        {% if p.genres %}<dt data-pagefind-ignore>Genre</dt><dd>{{ linklist(p.genres) }}</dd>{% endif %}
+        {% if p.places %}<dt data-pagefind-ignore>Place</dt><dd>{{ linklist(p.places) }}</dd>{% endif %}
+      </dl>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if le.comment %}
+  <section class="notes" data-pagefind-ignore>
+    <h2 data-pagefind-ignore>Notes</h2>
+    {% for c in le.comment %}<p>{{ c }}</p>{% endfor %}
+  </section>
+  {% endif %}
+
+  <section class="record" data-pagefind-ignore>
+    <h2 data-pagefind-ignore>About this record</h2>
+    <dl>
+      <dt data-pagefind-ignore>Identifier</dt><dd><code>{{ le.uri }}</code></dd>
+      <dt data-pagefind-ignore>Status</dt><dd>{% if le.reviewed %}Reviewed{% if le.approved %} on {{ le.approved }}{% endif %}{% else %}<span class="badge badge-unreviewed">Not reviewed</span>{% endif %}</dd>
+      {% if le.submitted %}<dt data-pagefind-ignore>Submitted</dt><dd>{{ le.submitted }}</dd>{% endif %}
+      <dt data-pagefind-ignore>RDF</dt><dd><a href="{{ graph_url }}">graph.ttl on GitHub</a> · <a href="{{ raw_url }}">raw Turtle</a></dd>
+      <dt data-pagefind-ignore>Cite as</dt><dd>“{{ le.title }}”, Listening Experience Database, record {{ le.id }}, {{ le.uri }}</dd>
+    </dl>
+  </section>
+
+  <div hidden>
+  {% for name, value in facets %}<span data-pagefind-filter="{{ name }}">{{ value }}</span>
+  {% endfor %}
+  {% if le.year is not none %}<span data-pagefind-sort="year">{{ "%04d"|format(le.year) }}</span>{% else %}<span data-pagefind-sort="year">9999</span>{% endif %}
+  </div>
+</article>
+{% endblock %}

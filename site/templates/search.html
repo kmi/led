@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Search listening experiences</h1>
+<div class="search-page">
+  <aside class="facets" aria-label="Filters">
+    <div id="facets"><p class="muted">Loading filters…</p></div>
+  </aside>
+  <section class="results-area">
+    <form id="search-form" class="big-search" role="search">
+      <label for="search-q" class="visually-hidden">Search</label>
+      <input id="search-q" name="q" type="search" placeholder="Search by listener, music, place, or words in the evidence" autocomplete="off">
+      <button type="submit">Search</button>
+    </form>
+    <div class="results-bar">
+      <p id="summary" class="muted" aria-live="polite"></p>
+      <label>Sort <select id="sort">
+        <option value="relevance">Relevance</option>
+        <option value="date-asc">Date, earliest first</option>
+        <option value="date-desc">Date, latest first</option>
+      </select></label>
+    </div>
+    <div id="active-filters"></div>
+    <ol id="results" class="le-list"></ol>
+    <button id="more" class="more" hidden>Show more results</button>
+    <noscript><p>Search needs JavaScript. You can still <a href="{{ base }}browse/">browse the database</a>.</p></noscript>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ base }}static/search.js"></script>{% endblock %}

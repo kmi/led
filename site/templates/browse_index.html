@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Browse</h1>
+<p class="lead">Every listening experience can be reached through the people, works, sources and places it involves. To combine several criteria, use <a href="{{ base }}search/">search with filters</a>.</p>
+<ul class="tiles">
+{% for g in groups %}
+  <li><a href="{{ base }}browse/{{ g.key }}/"><span class="tile-title">{{ g.title }}</span><span class="tile-count">{{ "{:,}".format(g.count) }}</span></a></li>
+{% endfor %}
+</ul>
+{% endblock %}

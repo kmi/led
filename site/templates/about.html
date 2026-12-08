@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="prose">
+<h1>About LED</h1>
+<p class="lead">The Listening Experience Database collects people's documented experiences of listening to music: what they heard, where and when, with whom, and how it affected them.</p>
+<p>LED began as a collaboration between The Open University and the Royal College of Music, funded by the Arts and Humanities Research Council. Researchers and volunteers gathered evidence from published and unpublished sources, such as diaries, letters, memoirs and chronicles, and recorded each experience as structured, linked data.</p>
+<p>Each record holds the evidence text, the listener, the date and place, the music and its performers, the medium (live, broadcast or recorded), the listening environment, and the source it comes from. Records were submitted by contributors and then checked by the project's reviewers. Records that have not been reviewed yet are shown with a “Not reviewed” label.</p>
+<h2>This website</h2>
+<p>This is a read-only edition of the database, generated directly from its RDF graph. It currently holds {{ "{:,}".format(stats.experiences) }} listening experiences, of which {{ "{:,}".format(stats.reviewed) }} have been reviewed. You can <a href="{{ base }}search/">search and filter</a> the experiences or <a href="{{ base }}browse/">browse</a> them by listener, performer, composer, work, source, place, genre or instrument.</p>
+<p>LED is used in teaching, including the Open University's MA in Music, and in research on the history of listening.</p>
+<h2>More about the project</h2>
+<ul>
+  <li><a href="https://research-archive.stem.open.ac.uk/led/">The Listening Experience Database project</a> at The Open University, with publications and conference volumes</li>
+  <li><a href="https://www.rcm.ac.uk/research/archivedprojects/listeningexperiencedatabase/">Listening Experience Database</a> at the Royal College of Music</li>
+</ul>
+</article>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% macro linklist(items, sep=", ") -%}
+{% for it in items %}{% if it.href %}<a href="{{ it.href }}">{{ it.label }}</a>{% else %}{{ it.label }}{% endif %}{% if not loop.last %}{{ sep }}{% endif %}{% endfor %}
+{%- endmacro %}
+
+{% macro le_list(list, filter=None) -%}
+<p class="count">{{ "{:,}".format(list.total) }} listening experience{{ "" if list.total == 1 else "s" }}{% if list.truncated %}, showing the earliest {{ list["items"]|length }}{% if filter %}. <a href="{{ base }}search/?{{ filter[0]|urlencode }}={{ filter[1]|urlencode }}">See all in search</a>{% endif %}{% endif %}.</p>
+<ol class="le-list">
+{% for it in list["items"] %}
+  <li>
+    <a class="le-title" href="{{ it.href }}">{{ it.title }}</a>
+    <span class="le-meta">{{ it.date }}{% if not it.reviewed %} · <span class="badge badge-unreviewed">Not reviewed</span>{% endif %}</span>
+    {% if it.snippet %}<p class="le-snippet">{{ it.snippet }}</p>{% endif %}
+  </li>
+{% endfor %}
+</ol>
+{%- endmacro %}

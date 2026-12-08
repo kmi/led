@@ -1,0 +1,25 @@
+# Musical works (mo:MusicalExpression).
+PREFIX led:   <http://led.kmi.open.ac.uk/term/>
+PREFIX rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX dct:   <http://purl.org/dc/terms/>
+PREFIX event: <http://purl.org/NET/c4dm/event.owl#>
+PREFIX mo:    <http://purl.org/ontology/mo/>
+PREFIX foaf:  <http://xmlns.com/foaf/0.1/>
+PREFIX bibo:  <http://purl.org/ontology/bibo/>
+PREFIX dbo:   <http://dbpedia.org/ontology/>
+PREFIX schema: <http://schema.org/>
+PREFIX geo:   <http://www.opengis.net/ont/geosparql#>
+PREFIX time:  <http://www.w3.org/2006/time#>
+PREFIX owl:   <http://www.w3.org/2002/07/owl#>
+PREFIX edtf:  <http://data.open.ac.uk/edtf/ontology/>
+
+SELECT DISTINCT (STR(?s) AS ?item) ?field (STR(?o) AS ?value) (IF(isIRI(?o), "iri", "literal") AS ?kind)
+WHERE {
+  VALUES (?p ?field) {
+    (mo:composer   "composer")
+    (dbo:writer    "writer")
+    (mo:genre      "genre")
+  }
+  ?s a mo:MusicalExpression ; ?p ?o .
+}

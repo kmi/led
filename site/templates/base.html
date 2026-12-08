@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if is_home %}Listening Experience Database{% else %}{{ page_title }} | Listening Experience Database{% endif %}</title>
+<meta name="led-base" content="{{ base }}">
+<link rel="stylesheet" href="{{ base }}static/style.css">
+<link rel="icon" type="image/png" href="{{ base }}static/led-logo.png">
+{% block head %}{% endblock %}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="{{ base }}">
+      <img src="{{ base }}static/led-logo.png" alt="LED" width="65" height="59">
+      <span class="brand-text"><span class="brand-name">Listening Experience Database</span>
+      <span class="brand-tag">Documented experiences of listening to music</span></span>
+    </a>
+    <form class="header-search" action="{{ base }}search/" method="get" role="search">
+      <label for="hq" class="visually-hidden">Search experiences</label>
+      <input id="hq" name="q" type="search" placeholder="Search experiences">
+      <button type="submit">Search</button>
+    </form>
+  </div>
+  <nav class="site-nav" aria-label="Main">
+    <div class="wrap">
+      <a href="{{ base }}">Home</a>
+      <a href="{{ base }}search/">Search</a>
+      <a href="{{ base }}browse/">Browse</a>
+      <a href="{{ base }}about/">About</a>
+      <a href="{{ base }}data/">Data</a>
+    </div>
+  </nav>
+</header>
+<main id="main" class="wrap">
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p><strong>Listening Experience Database</strong> (LED), a project of The Open University and the Royal College of Music, originally funded by the Arts and Humanities Research Council.</p>
+      <p>Data and content licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Source code and RDF on <a href="{{ repo_url }}">GitHub</a>.</p>
+    </div>
+    <ul class="footer-links">
+      <li><a href="https://research-archive.stem.open.ac.uk/led/">LED at The Open University</a></li>
+      <li><a href="https://www.rcm.ac.uk/research/archivedprojects/listeningexperiencedatabase/">LED at the Royal College of Music</a></li>
+      <li><a href="{{ base }}data/">How to cite and reuse</a></li>
+    </ul>
+  </div>
+</footer>
+{% block scripts %}{% endblock %}
+</body>
+</html>

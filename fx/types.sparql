@@ -1,0 +1,16 @@
+PREFIX rdf:   <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs:  <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX owl:   <http://www.w3.org/2002/07/owl#>
+PREFIX fx:    <http://sparql.xyz/facade-x/ns/>
+PREFIX xyz:   <http://sparql.xyz/facade-x/data/>
+PREFIX led: <http://led.kmi.open.ac.uk/term/>
+PREFIX lexp: <http://data.open.ac.uk/led/lexp/>
+SELECT DISTINCT ?uri ?label
+WHERE {
+    [] a ?uri .
+    OPTIONAL {
+        ?uri rdfs:label ?l
+    }
+    
+    BIND(REPLACE(STR(?uri),STR(lexp:),"") AS ?id)
+}

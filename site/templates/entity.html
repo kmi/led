@@ -28,6 +28,6 @@
     <ul class="link-list">{% for it in items %}<li>{{ linklist([it]) }}</li>{% endfor %}</ul>
   </section>
   {% endfor %}
-  <p class="record-uri">Identifier: <code>{{ uri }}</code></p>
+  <p class="record-uri">Identifier: {% if uri.startswith('http') %}<a href="{{ uri }}"><code>{{ uri }}</code></a>{% else %}<code>{{ uri }}</code>{% endif %}</p>
 </article>
 {% endblock %}

@@ -659,6 +659,8 @@ class Site:
         self.write("search/", "search.html", page_title="Search")
         self.write("about/", "about.html", page_title="About", stats=stats)
         self.write("data/", "data.html", page_title="Data", stats=stats)
+        self.write("sparql/", "sparql.html", page_title="SPARQL")
+        self.write("credits/", "credits.html", page_title="Credits")
         self.write("404.html", "404.html", page_title="Page not found")
 
     def copy_static(self):

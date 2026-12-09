@@ -29,8 +29,10 @@
       <a href="{{ base }}">Home</a>
       <a href="{{ base }}search/">Search</a>
       <a href="{{ base }}browse/">Browse</a>
+      <a href="{{ base }}sparql/">SPARQL</a>
       <a href="{{ base }}about/">About</a>
       <a href="{{ base }}data/">Data</a>
+      <a href="{{ base }}credits/">Credits</a>
     </div>
   </nav>
 </header>
@@ -47,9 +49,16 @@
       <li><a href="https://research-archive.stem.open.ac.uk/led/">LED at The Open University</a></li>
       <li><a href="https://www.rcm.ac.uk/research/archivedprojects/listeningexperiencedatabase/">LED at the Royal College of Music</a></li>
       <li><a href="{{ base }}data/">How to cite and reuse</a></li>
+      <li><a href="{{ base }}credits/">Credits</a></li>
     </ul>
   </div>
+  <div class="wrap footer-logos">
+    <a href="https://www.open.ac.uk/"><img src="{{ base }}static/ou-logo.png" alt="The Open University" width="96" height="65"></a>
+    <a href="https://kmi.open.ac.uk/"><img src="{{ base }}static/kmi-logo.png" alt="Knowledge Media Institute" width="144" height="65"></a>
+    <a href="https://data.open.ac.uk/"><img src="{{ base }}static/data-ou-logo.png" alt="" width="64" height="64"><span>data.open.ac.uk</span></a>
+  </div>
 </footer>
+<script src="{{ base }}static/copy.js" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

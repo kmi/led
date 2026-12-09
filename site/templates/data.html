@@ -2,18 +2,30 @@
 {% block content %}
 <article class="prose">
 <h1>Data and reuse</h1>
-<p class="lead">The content of this website is generated from the LED RDF graph. The RDF is the source of truth; every page is rebuilt from it.</p>
+<p class="lead">LED is linked open data. The RDF graph is the source of truth for this website, and the same data is published on <a href="https://data.open.ac.uk/">data.open.ac.uk</a>, the Open University's linked data platform.</p>
+
 <h2>Licence</h2>
 <p>The data and the content of this website are available under the <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International licence</a> (CC BY-NC-SA 4.0). Evidence texts are quoted from their original sources, which are cited on each record.</p>
-<h2>Getting the RDF</h2>
+
+<h2>Query the data</h2>
+<ul>
+  <li>Use the <a href="{{ base }}sparql/">SPARQL query page</a> to run queries in your browser and download the results as CSV.</li>
+  <li>The public SPARQL endpoint is <a href="https://data.open.ac.uk/sparql"><code>https://data.open.ac.uk/sparql</code></a>. LED is in the named graph <code>http://data.open.ac.uk/context/led</code>; pass it as <code>default-graph-uri</code>, or use <code>FROM &lt;http://data.open.ac.uk/context/led&gt;</code> in your query.</li>
+</ul>
+
+<h2>Download the RDF</h2>
 <ul>
   <li>Each listening experience page links to its own Turtle graph, which contains the experience and everything connected to it.</li>
   <li>All {{ "{:,}".format(stats.experiences) }} graphs are in the <a href="{{ repo_url }}/tree/main/database"><code>database/</code> folder of the GitHub repository</a>, one folder per experience.</li>
-  <li>Identifiers are the original LED URIs, for example <code>http://data.open.ac.uk/led/lexp/1363621374</code>. They are shown on every page.</li>
 </ul>
+
+<h2>Identifiers</h2>
+<p>Every record keeps its original LED URI, for example <a href="http://data.open.ac.uk/led/lexp/1363621374"><code>http://data.open.ac.uk/led/lexp/1363621374</code></a>. The URI is shown and linked at the foot of every page; use it when you refer to a record.</p>
+
 <h2>How to cite a record</h2>
-<p>Use the title of the record, the database name, the record number and its URI, as shown at the foot of each record: “[title]”, Listening Experience Database, record [number], [URI].</p>
+<p>Use the “Cite as” line at the foot of each record, which has a copy button: “[title]”, Listening Experience Database, record [number], [URI].</p>
+
 <h2>How the site is built</h2>
-<p>A Python script loads all graphs with fastrdf, runs a SPARQL query for each kind of page, and renders static HTML with Jinja2. Pagefind then builds the search index that powers search and filters in the browser. The queries, templates and build script are in the <a href="{{ repo_url }}/tree/main/site"><code>site/</code> folder</a> of the repository.</p>
+<p>A Python script loads all graphs with fastrdf, runs a SPARQL query for each kind of page, and renders static HTML with Jinja2. Pagefind then builds the search index that powers search and filters in the browser. The queries, templates and build script are in the <a href="{{ repo_url }}/tree/main/site"><code>site/</code> folder</a> of the repository. See the <a href="{{ base }}credits/">credits</a> for all the software and standards used.</p>
 </article>
 {% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Query the data with SPARQL</h1>
+<p class="lead">LED is published as linked data on <a href="https://data.open.ac.uk/">data.open.ac.uk</a>, the Open University's linked data platform. Write a SPARQL query below and run it against the LED graph.</p>
+<dl class="sparql-meta">
+  <dt>Endpoint</dt><dd><a href="https://data.open.ac.uk/sparql"><code>https://data.open.ac.uk/sparql</code></a></dd>
+  <dt>Graph</dt><dd><code>http://data.open.ac.uk/context/led</code>, always applied: queries on this page only see the LED data, whatever FROM clauses they contain.</dd>
+</dl>
+<label for="sparql-query" class="visually-hidden">SPARQL query</label>
+<textarea id="sparql-query" class="sparql-editor" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div class="sparql-toolbar">
+  <button type="button" id="sparql-run">Run query</button>
+  <label for="sparql-examples" class="visually-hidden">Example queries</label>
+  <select id="sparql-examples"><option value="">Example queries…</option></select>
+  <a id="sparql-open" class="btn-link" href="https://data.open.ac.uk/sparql" target="_blank" rel="noopener">Open on data.open.ac.uk</a>
+  <button type="button" id="sparql-csv" class="btn-secondary" hidden>Download CSV</button>
+  <span class="muted">Ctrl+Enter or ⌘+Enter runs the query.</span>
+</div>
+<p id="sparql-status" class="sparql-status" aria-live="polite"></p>
+<div id="sparql-results"></div>
+<noscript><p>The query editor needs JavaScript. You can send queries directly to <a href="https://data.open.ac.uk/sparql">data.open.ac.uk/sparql</a> with <code>default-graph-uri=http://data.open.ac.uk/context/led</code>.</p></noscript>
+<h2>About the data model</h2>
+<p>Each listening experience is a <code>led:ListeningExperience</code> (<code>http://led.kmi.open.ac.uk/term/</code>). Its listener is linked with <code>event:agent</code>, its date with <code>event:time</code>, its place with <code>event:place</code>, its medium and environment with <code>led:has_medium</code> and <code>led:has_environment</code>, and its source with <code>led:is_reported_in</code>. What was heard is a <code>mo:Performance</code> linked with <code>dct:subject</code>, which points to the work (<code>mo:performance_of</code>), performers, instruments and genre. The SPARQL queries that build this website, in the <a href="{{ repo_url }}/tree/main/site/queries">repository</a>, are further examples.</p>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ base }}static/sparql.js"></script>{% endblock %}

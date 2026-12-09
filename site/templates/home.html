@@ -2,7 +2,7 @@
 {% block content %}
 <section class="hero">
   <h1>Listening Experience Database</h1>
-  <p class="lead">{{ "{:,}".format(stats.experiences) }} documented experiences of listening to music, from diaries, letters, memoirs, chronicles and other sources, spanning the {{ centuries[0].label if centuries else "" }} to the {{ centuries[-1].label if centuries else "" }}.</p>
+  <p class="lead">{{ "{:,}".format(stats.experiences) }} documented experiences of listening to music, from diaries, letters, memoirs, chronicles and other sources, spanning the {{ centuries[0].label if centuries else "" }} to the {{ centuries[-1].label if centuries else "" }}. You can also query the data directly with <a href="{{ base }}sparql/">SPARQL</a>.</p>
   <form class="big-search" action="{{ base }}search/" method="get" role="search">
     <label for="q" class="visually-hidden">Search listening experiences</label>
     <input id="q" name="q" type="search" placeholder="Search by listener, music, place, or words in the evidence">
@@ -12,11 +12,11 @@
 
 <section class="stats" aria-label="The database in numbers">
   <ul>
-    <li><strong>{{ "{:,}".format(stats.experiences) }}</strong> listening experiences</li>
-    <li><strong>{{ "{:,}".format(stats.listeners) }}</strong> listeners</li>
-    <li><strong>{{ "{:,}".format(stats.works) }}</strong> musical works</li>
-    <li><strong>{{ "{:,}".format(stats.sources) }}</strong> sources</li>
-    <li><strong>{{ "{:,}".format(stats.places) }}</strong> places</li>
+    <li><a href="{{ base }}search/?sort=date-asc"><strong>{{ "{:,}".format(stats.experiences) }}</strong> <span>listening experiences</span></a></li>
+    <li><a href="{{ base }}browse/listeners/"><strong>{{ "{:,}".format(stats.listeners) }}</strong> <span>listeners</span></a></li>
+    <li><a href="{{ base }}browse/works/"><strong>{{ "{:,}".format(stats.works) }}</strong> <span>musical works</span></a></li>
+    <li><a href="{{ base }}browse/sources/"><strong>{{ "{:,}".format(stats.sources) }}</strong> <span>sources</span></a></li>
+    <li><a href="{{ base }}browse/places/"><strong>{{ "{:,}".format(stats.places) }}</strong> <span>places</span></a></li>
   </ul>
 </section>
 
@@ -25,7 +25,7 @@
   <h2>Explore by period</h2>
   <ul class="bars">
   {% set maxc = centuries|map(attribute="count")|max %}
-  {% for c in centuries %}
+  {% for c in centuries|reverse %}
     <li><a href="{{ base }}search/?century={{ c.label|urlencode }}"><span class="bar-label">{{ c.label }}</span><span class="bar" style="width: {{ (100 * c.count / maxc)|round(1) }}%"></span><span class="bar-n">{{ "{:,}".format(c.count) }}</span></a></li>
   {% endfor %}
   </ul>

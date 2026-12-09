@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="prose">
+<h1>Credits</h1>
+<p class="lead">The Listening Experience Database is a collaboration between The Open University and the Royal College of Music, originally funded by the Arts and Humanities Research Council.</p>
+
+<h2>Organisations</h2>
+<ul class="credits-list">
+  <li><strong>Music Department, Faculty of Arts and Social Sciences (FASS), The Open University</strong>: research direction, collection and review of the listening experiences, and use of LED in teaching.</li>
+  <li><strong>Knowledge Media Institute (KMi), The Open University</strong>: data modelling, software and infrastructure, including <a href="https://data.open.ac.uk/">data.open.ac.uk</a>, where LED is published as linked data and can be queried with <a href="{{ base }}sparql/">SPARQL</a>.</li>
+  <li><strong>Royal College of Music</strong>: project partner. See the <a href="https://www.rcm.ac.uk/research/archivedprojects/listeningexperiencedatabase/">RCM project page</a>.</li>
+  <li><strong>Arts and Humanities Research Council</strong>: original funding of the project.</li>
+  <li>The researchers, students and volunteers who contributed and reviewed listening experiences.</li>
+</ul>
+
+<h2>Software and standards</h2>
+<p>This website is generated from the RDF graph with open standards and the software below. The build code is in the <a href="{{ repo_url }}/tree/main/site"><code>site/</code> folder</a> of the repository.</p>
+
+<h3>Standards and specifications</h3>
+<table class="software-table">
+  <tr><th>Used for</th><th>Specification</th></tr>
+  <tr><td>Data model</td><td><a href="https://www.w3.org/TR/rdf11-concepts/">RDF 1.1</a>, <a href="https://www.w3.org/TR/rdf-schema/">RDF Schema</a>, <a href="https://www.w3.org/TR/owl2-overview/">OWL 2</a></td></tr>
+  <tr><td>Data files</td><td><a href="https://www.w3.org/TR/turtle/">Turtle</a> (one graph per experience), <a href="https://www.w3.org/TR/n-triples/">N-Triples</a> (full dump)</td></tr>
+  <tr><td>Queries</td><td><a href="https://www.w3.org/TR/sparql11-query/">SPARQL 1.1 Query</a>, <a href="https://www.w3.org/TR/sparql11-protocol/">SPARQL 1.1 Protocol</a>, <a href="https://www.w3.org/TR/sparql11-results-json/">SPARQL 1.1 Query Results JSON</a></td></tr>
+  <tr><td>Vocabularies</td><td>LED ontology (<code>led.kmi.open.ac.uk/term/</code>), <a href="http://musicontology.com/">Music Ontology</a>, <a href="http://motools.sourceforge.net/event/event.html">Event Ontology</a>, <a href="http://xmlns.com/foaf/spec/">FOAF</a>, <a href="https://www.dublincore.org/specifications/dublin-core/dcmi-terms/">DCMI Metadata Terms</a>, <a href="https://www.dublincore.org/specifications/bibo/">BIBO</a>, <a href="https://schema.org/">schema.org</a>, <a href="https://dbpedia.org/ontology/">DBpedia Ontology</a>, <a href="https://www.ogc.org/standard/geosparql/">GeoSPARQL</a>, <a href="https://www.w3.org/TR/owl-time/">OWL-Time</a></td></tr>
+  <tr><td>Dates</td><td><a href="https://www.loc.gov/standards/datetime/">Extended Date/Time Format (EDTF)</a></td></tr>
+  <tr><td>Linked entities</td><td><a href="https://www.dbpedia.org/">DBpedia</a> resources for people, places, genres and instruments</td></tr>
+</table>
+
+<h3>Software</h3>
+<table class="software-table">
+  <tr><th>Software</th><th>Role</th><th>Licence</th></tr>
+  <tr><td><a href="https://sparql-anything.cc/">SPARQL Anything</a></td><td>Splits the LED dump into one Turtle graph per listening experience</td><td>Apache 2.0</td></tr>
+  <tr><td><a href="https://www.python.org/">Python</a></td><td>Build script</td><td>PSF</td></tr>
+  <tr><td><a href="https://pypi.org/project/fastrdf/">fastrdf</a> (Data Treehouse)</td><td>Loads the RDF graphs and runs the SPARQL queries that define every page</td><td>Business Source License 1.1</td></tr>
+  <tr><td><a href="https://pola.rs/">Polars</a> and <a href="https://arrow.apache.org/">Apache Arrow</a></td><td>Columnar data engine used by fastrdf; query results are Polars data frames</td><td>MIT, Apache 2.0</td></tr>
+  <tr><td><a href="https://jinja.palletsprojects.com/">Jinja2</a></td><td>HTML templates</td><td>BSD 3-Clause</td></tr>
+  <tr><td><a href="https://github.com/messense/nh3">nh3</a> (<a href="https://github.com/rust-ammonia/ammonia">Ammonia</a>)</td><td>Cleans the HTML of evidence texts</td><td>MIT</td></tr>
+  <tr><td><a href="https://pagefind.app/">Pagefind</a></td><td>Search index and faceted search in the browser</td><td>MIT</td></tr>
+  <tr><td><a href="https://docs.github.com/actions">GitHub Actions</a> and <a href="https://pages.github.com/">GitHub Pages</a></td><td>Automatic build and hosting</td><td>Service</td></tr>
+  <tr><td><a href="https://data.open.ac.uk/">data.open.ac.uk</a></td><td>Linked data publication and the public SPARQL endpoint</td><td>Service</td></tr>
+</table>
+</article>
+{% endblock %}

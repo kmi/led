@@ -14,9 +14,10 @@
   {% endif %}
 
   {% if le.evidence_html %}
-  <section class="evidence" aria-label="Evidence">
+  <section class="evidence copyable" aria-label="Evidence">
     <h2 class="visually-hidden" data-pagefind-ignore>Evidence</h2>
-    <blockquote>{{ le.evidence_html|safe }}</blockquote>
+    <button type="button" class="copy-btn" data-copy="#evidence-text" data-pagefind-ignore>Copy quote</button>
+    <blockquote id="evidence-text">{{ le.evidence_html|safe }}</blockquote>
     {% if source %}<p class="evidence-source">From {{ linklist([source.link]) }}{% if le.pages %}, p. {{ le.pages }}{% endif %}{% if le.pages_manuscript %} (manuscript p. {{ le.pages_manuscript }}){% endif %}</p>{% endif %}
   </section>
   {% else %}
@@ -81,11 +82,11 @@
   <section class="record" data-pagefind-ignore>
     <h2 data-pagefind-ignore>About this record</h2>
     <dl>
-      <dt data-pagefind-ignore>Identifier</dt><dd><code>{{ le.uri }}</code></dd>
+      <dt data-pagefind-ignore>Identifier</dt><dd><a href="{{ le.uri }}"><code>{{ le.uri }}</code></a></dd>
       <dt data-pagefind-ignore>Status</dt><dd>{% if le.reviewed %}Reviewed{% if le.approved %} on {{ le.approved }}{% endif %}{% else %}<span class="badge badge-unreviewed">Not reviewed</span>{% endif %}</dd>
       {% if le.submitted %}<dt data-pagefind-ignore>Submitted</dt><dd>{{ le.submitted }}</dd>{% endif %}
       <dt data-pagefind-ignore>RDF</dt><dd><a href="{{ graph_url }}">graph.ttl on GitHub</a> · <a href="{{ raw_url }}">raw Turtle</a></dd>
-      <dt data-pagefind-ignore>Cite as</dt><dd>“{{ le.title }}”, Listening Experience Database, record {{ le.id }}, {{ le.uri }}</dd>
+      <dt data-pagefind-ignore>Cite as</dt><dd class="cite-row"><span id="cite-text" class="cite-text">“{{ le.title }}”, Listening Experience Database, record {{ le.id }}, <a href="{{ le.uri }}">{{ le.uri }}</a></span> <button type="button" class="copy-btn" data-copy="#cite-text">Copy</button></dd>
     </dl>
   </section>
 

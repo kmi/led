@@ -97,6 +97,7 @@ async function run() {
   const filters = {};
   for (const [f, vals] of Object.entries(state.filters)) filters[f] = { any: vals };
   const hasFilters = Object.keys(filters).length > 0;
+  setBusy(true);
   els.summary.textContent = "Searching…";
   if (!allFilters) allFilters = await pagefind.filters(); // also loads the filter index, needed for counts
   const [search, unknown] = await Promise.all([
@@ -110,29 +111,49 @@ async function run() {
   }
   current = search;
   shown = 0;
-  els.results.innerHTML = "";
   renderFacets(search && search.filters ? search.filters : allFilters);
   renderActive();
   if (!search || (!state.q && !hasFilters && !effectiveSort())) {
+    els.results.innerHTML = "";
     els.summary.textContent = "";
     els.more.hidden = true;
+    setBusy(false);
     return;
   }
+  // The previous results stay on screen, dimmed, until the new ones have loaded.
+  if (!(await showMore(seq, true))) return;
   const n = search.results.length;
   const what = state.q ? ` for “${state.q}”` : "";
   els.summary.textContent = n
     ? `${n.toLocaleString()} listening experience${n === 1 ? "" : "s"}${what}`
     : `No listening experiences${what}`;
-  await showMore(seq);
+  setBusy(false);
 }
 
-async function showMore(seq = runSeq) {
+// Spinner next to the summary, and old results dimmed, while a search is loading.
+function setBusy(on) {
+  els.summary.classList.toggle("busy", on);
+  els.results.classList.toggle("loading", on);
+  els.results.setAttribute("aria-busy", on ? "true" : "false");
+}
+
+// Loads the next page of results. With replace, swaps out the whole list. Returns false if a newer search took over.
+async function showMore(seq = runSeq, replace = false) {
   const batch = current.results.slice(shown, shown + PAGE);
+  if (!replace) {
+    els.more.disabled = true;
+    els.more.classList.add("busy");
+  }
   const data = await Promise.all(batch.map((r) => r.data()));
-  if (seq !== runSeq) return; // results were replaced while these loaded
-  for (const d of data) els.results.appendChild(resultItem(d));
+  els.more.disabled = false;
+  els.more.classList.remove("busy");
+  if (seq !== runSeq) return false; // results were replaced while these loaded
+  const items = data.map(resultItem);
+  if (replace) els.results.replaceChildren(...items);
+  else els.results.append(...items);
   shown += batch.length;
   els.more.hidden = shown >= current.results.length;
+  return true;
 }
 
 function resultItem(d) {

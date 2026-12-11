@@ -197,3 +197,9 @@ table.results .lit-meta { color: var(--muted); font-size: 0.8rem; }
 .software-table { border-collapse: collapse; width: 100%; font-size: 0.95rem; margin: 0.5rem 0 1.5rem; }
 .software-table th, .software-table td { text-align: left; padding: 0.45rem 0.7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 .software-table th { color: var(--muted); font-weight: 400; }
+
+/* Search loading state */
+.busy::before { content: ""; display: inline-block; width: 0.9em; height: 0.9em; margin-right: 0.5em; vertical-align: -0.1em; border: 2px solid var(--accent-line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+.le-list.loading { opacity: 0.45; transition: opacity 0.15s; pointer-events: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .busy::before { animation-duration: 2.5s; } }

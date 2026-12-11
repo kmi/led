@@ -24,6 +24,44 @@ let state = readUrl();
 let current = null;
 let shown = 0;
 let allFilters = null;
+let runSeq = 0; // each run() takes a number; a run that is no longer the latest stops after its next await
+const termChecks = new Map();
+
+// Mirror Pagefind's normalisation closely enough to compare words: no diacritics, lower case, letters and digits only.
+const norm = (s) =>
+  s.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase().replace(/&[a-z0-9#]+;/g, "").replace(/[^\p{L}\p{N}]/gu, "");
+
+// When no indexed word starts with a query term, Pagefind silently searches for the longest indexed word
+// that is a prefix of the term instead ("zappa" becomes "z"). Detect that per term: the top result only
+// highlights words that are strict prefixes of the term, and an exact search for the term finds nothing.
+// Prefix searches while typing ("moschel") and stemmed forms ("listens" -> "listen") still count as known.
+function isKnownTerm(term) {
+  if (!termChecks.has(term)) {
+    termChecks.set(term, (async () => {
+      const s = await pagefind.search(term);
+      if (!s || !s.results.length) return true; // nothing found at all: the main search is empty anyway
+      const d = await s.results[0].data();
+      const marks = [...d.excerpt.matchAll(/<mark>(.*?)<\/mark>/g)].map((m) => norm(m[1])).filter(Boolean);
+      if (!marks.length || marks.some((w) => !(w.length < term.length && term.startsWith(w)))) return true;
+      const exact = await pagefind.search(`"${term}"`);
+      return Boolean(exact && exact.results.length);
+    })());
+  }
+  return termChecks.get(term);
+}
+
+async function hasUnknownTerm(q) {
+  if (!q || /^\s*".+"\s*$/.test(q)) return false; // quoted queries are exact searches: no fallback
+  const terms = [...new Set(q.split(/\s+/).map(norm).filter(Boolean))];
+  const known = await Promise.all(terms.map(isKnownTerm));
+  return known.includes(false);
+}
+
+function zeroCounts(counts) {
+  return Object.fromEntries(
+    Object.entries(counts || {}).map(([f, vals]) => [f, Object.fromEntries(Object.keys(vals).map((v) => [v, 0]))]),
+  );
+}
 
 function readUrl() {
   const p = new URLSearchParams(location.search);
@@ -52,6 +90,7 @@ function effectiveSort() {
 }
 
 async function run() {
+  const seq = ++runSeq;
   writeUrl();
   els.q.value = state.q;
   els.sort.value = state.sort || (state.q ? "relevance" : "date-asc");
@@ -60,7 +99,15 @@ async function run() {
   const hasFilters = Object.keys(filters).length > 0;
   els.summary.textContent = "Searching…";
   if (!allFilters) allFilters = await pagefind.filters(); // also loads the filter index, needed for counts
-  const search = await pagefind.search(state.q || null, { filters, sort: effectiveSort() });
+  const [search, unknown] = await Promise.all([
+    pagefind.search(state.q || null, { filters, sort: effectiveSort() }),
+    hasUnknownTerm(state.q),
+  ]);
+  if (seq !== runSeq) return; // a newer search has started
+  if (search && unknown) {
+    search.results = [];
+    search.filters = zeroCounts(search.filters || allFilters);
+  }
   current = search;
   shown = 0;
   els.results.innerHTML = "";
@@ -73,13 +120,16 @@ async function run() {
   }
   const n = search.results.length;
   const what = state.q ? ` for “${state.q}”` : "";
-  els.summary.textContent = `${n.toLocaleString()} listening experience${n === 1 ? "" : "s"}${what}`;
-  await showMore();
+  els.summary.textContent = n
+    ? `${n.toLocaleString()} listening experience${n === 1 ? "" : "s"}${what}`
+    : `No listening experiences${what}`;
+  await showMore(seq);
 }
 
-async function showMore() {
+async function showMore(seq = runSeq) {
   const batch = current.results.slice(shown, shown + PAGE);
   const data = await Promise.all(batch.map((r) => r.data()));
+  if (seq !== runSeq) return; // results were replaced while these loaded
   for (const d of data) els.results.appendChild(resultItem(d));
   shown += batch.length;
   els.more.hidden = shown >= current.results.length;
@@ -182,6 +232,7 @@ function toggle(f, v) {
 
 els.form.addEventListener("submit", (e) => {
   e.preventDefault();
+  clearTimeout(timer); // otherwise the pending debounced search runs again on top of this one
   state.q = els.q.value.trim();
   run();
 });
@@ -197,6 +248,6 @@ els.sort.addEventListener("change", () => {
   state.sort = els.sort.value;
   run();
 });
-els.more.addEventListener("click", showMore);
+els.more.addEventListener("click", () => showMore());
 
 run();

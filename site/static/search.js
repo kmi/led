@@ -40,8 +40,7 @@ function isKnownTerm(term) {
     termChecks.set(term, (async () => {
       const s = await pagefind.search(term);
       if (!s || !s.results.length) return true; // nothing found at all: the main search is empty anyway
-      const d = await s.results[0].data();
-      const marks = [...d.excerpt.matchAll(/<mark>(.*?)<\/mark>/g)].map((m) => norm(m[1])).filter(Boolean);
+      const marks = markedWords(await s.results[0].data());
       if (!marks.length || marks.some((w) => !(w.length < term.length && term.startsWith(w)))) return true;
       const exact = await pagefind.search(`"${term}"`);
       return Boolean(exact && exact.results.length);
@@ -50,10 +49,17 @@ function isKnownTerm(term) {
   return termChecks.get(term);
 }
 
-async function hasUnknownTerm(q) {
-  if (!q || /^\s*".+"\s*$/.test(q)) return false; // quoted queries are exact searches: no fallback
+const markedWords = (d) => [...d.excerpt.matchAll(/<mark>(.*?)<\/mark>/g)].map((m) => norm(m[1])).filter(Boolean);
+
+// top: the first result of the main search. A term counts as found when a highlighted word in it starts with
+// the term, which covers most searches without any extra work. Only the other terms get the separate check,
+// because a separate search for a very common word ("music", "the") can take over a second.
+async function hasUnknownTerm(q, top) {
+  if (!q || !top || /^\s*".+"\s*$/.test(q)) return false; // quoted queries are exact searches: no fallback
   const terms = [...new Set(q.split(/\s+/).map(norm).filter(Boolean))];
-  const known = await Promise.all(terms.map(isKnownTerm));
+  const marks = markedWords(await top.data());
+  const unsure = terms.filter((t) => !marks.some((w) => w.startsWith(t)));
+  const known = await Promise.all(unsure.map(isKnownTerm));
   return known.includes(false);
 }
 
@@ -100,11 +106,10 @@ async function run() {
   setBusy(true);
   els.summary.textContent = "Searching…";
   if (!allFilters) allFilters = await pagefind.filters(); // also loads the filter index, needed for counts
-  const [search, unknown] = await Promise.all([
-    pagefind.search(state.q || null, { filters, sort: effectiveSort() }),
-    hasUnknownTerm(state.q),
-  ]);
+  const search = await pagefind.search(state.q || null, { filters, sort: effectiveSort() });
   if (seq !== runSeq) return; // a newer search has started
+  const unknown = search && (await hasUnknownTerm(state.q, search.results[0]));
+  if (seq !== runSeq) return;
   if (search && unknown) {
     search.results = [];
     search.filters = zeroCounts(search.filters || allFilters);
@@ -258,8 +263,12 @@ els.form.addEventListener("submit", (e) => {
   run();
 });
 let timer;
+const MIN_TYPED = 3; // one or two letters match thousands of words and are slow; Enter still searches them
 els.q.addEventListener("input", () => {
   clearTimeout(timer);
+  const q = els.q.value.trim();
+  if (q && q.length < MIN_TYPED) return;
+  if (q) pagefind.preload(q); // start fetching the index chunks for these words while the user types
   timer = setTimeout(() => {
     state.q = els.q.value.trim();
     run();
